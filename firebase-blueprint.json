@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated esports player profile with unique referral code and career statistics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Player display name" },
+        "inGameName": { "type": "string", "description": "In-game handle" },
+        "inGameUid": { "type": "string", "description": "In-game numeric/alphanumeric UID" },
+        "email": { "type": "string", "description": "Verified Google account email (PII)" },
+        "photoUrl": { "type": "string", "description": "Profile avatar URL" },
+        "referralCode": { "type": "string", "description": "Unique player referral code" },
+        "referredBy": { "type": "string", "description": "Referral code entered by user" },
+        "referralClaimed": { "type": "boolean", "description": "Whether referral signup reward was claimed" },
+        "blocked": { "type": "boolean", "description": "Admin moderation block flag" },
+        "devicePlatform": { "type": "string", "enum": ["ANDROID_MOBILE"], "description": "Enforced mobile-only platform tag" },
+        "fcmToken": { "type": "string", "description": "Latest FCM registration token" },
+        "matchesPlayed": { "type": "integer", "description": "Verified matches played" },
+        "totalKills": { "type": "integer", "description": "Verified total kills" },
+        "totalWins": { "type": "integer", "description": "Verified total wins" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "referralCode", "referralClaimed", "blocked", "devicePlatform", "matchesPlayed", "totalKills", "totalWins", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-verified admin role record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Admin Firebase UID" },
+        "email": { "type": "string", "description": "Admin email address" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "MODERATOR"], "description": "Admin privilege tier" },
+        "active": { "type": "boolean", "description": "Whether admin role is active" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Esports tournament event across Full Map, CS Headshot, and CS Body Shots modes.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "gameName": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FULL_MAP", "CS_HEADSHOT", "CS_BODY_SHOTS"] },
+        "teamFormat": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD", "ONE_V_ONE", "TWO_V_TWO"] },
+        "entryType": { "type": "string", "enum": ["FREE", "PAID"] },
+        "entryFee": { "type": "integer" },
+        "prizePool": { "type": "integer" },
+        "perKillReward": { "type": "integer" },
+        "winBonus": { "type": "integer" },
+        "maxPlayers": { "type": "integer" },
+        "joinedPlayers": { "type": "integer" },
+        "matchTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "LIVE", "COMPLETED", "CANCELLED"] },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "rulesSummary": { "type": "string" },
+        "mobileOnly": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "gameName", "mode", "teamFormat", "entryType", "entryFee", "prizePool", "perKillReward", "winBonus", "maxPlayers", "joinedPlayers", "matchTime", "status", "mobileOnly", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TournamentRegistration": {
+      "title": "TournamentRegistration",
+      "description": "Player registration and admin-verified match result for a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "userId": { "type": "string" },
+        "playerName": { "type": "string" },
+        "inGameUid": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FULL_MAP", "CS_HEADSHOT", "CS_BODY_SHOTS"] },
+        "entryFeePaid": { "type": "integer" },
+        "killsReported": { "type": "integer" },
+        "verifiedKills": { "type": "integer" },
+        "matchWinner": { "type": "boolean" },
+        "killsVerified": { "type": "boolean" },
+        "rewardCredited": { "type": "integer" },
+        "status": { "type": "string", "enum": ["REGISTERED", "VERIFIED", "REJECTED", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "tournamentTitle", "userId", "playerName", "inGameUid", "mode", "entryFeePaid", "killsReported", "verifiedKills", "matchWinner", "killsVerified", "rewardCredited", "status", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Player coin wallet separating deposit, verified winnings, and referral bonus balances.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "depositBalance": { "type": "integer" },
+        "winningBalance": { "type": "integer" },
+        "bonusBalance": { "type": "integer" },
+        "totalCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "depositBalance", "winningBalance", "bonusBalance", "totalCoins", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable ledger of coin purchases, entry fees, verified rewards, referrals, and admin adjustments.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEPOSIT", "ENTRY_FEE", "WINNING_REWARD", "REFERRAL_BONUS", "WITHDRAWAL", "ADMIN_CREDIT", "ADMIN_DEBIT"] },
+        "amount": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "QR_CODE", "GATEWAY", "WALLET", "SYSTEM"] },
+        "paymentReference": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_VERIFICATION", "APPROVED", "REJECTED", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "paymentMethod", "description", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Verified winnings withdrawal request subject to admin & compliance approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "playerName": { "type": "string" },
+        "coins": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "BANK_TRANSFER"] },
+        "paymentDetails": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "playerName", "coins", "paymentMethod", "paymentDetails", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral claim with anti-fraud status and one-time 10-coin bonus tracking.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string" },
+        "referredUid": { "type": "string" },
+        "referredName": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "bonusCoins": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "antiFraudFlag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referredUid", "referredName", "referralCode", "bonusCoins", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralCodeLookup": {
+      "title": "ReferralCodeLookup",
+      "description": "Non-PII lookup document mapping a referral code to its owner UID.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "ownerName", "active", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Tournament room updates, match reminders, announcements, and APK update notifications.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["ROOM_UPDATE", "ANNOUNCEMENT", "REMINDER", "APP_UPDATE"] },
+        "tournamentId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "targetUserId", "createdBy", "createdAt"]
+    },
+    "TournamentWinner": {
+      "title": "TournamentWinner",
+      "description": "Admin-verified recent tournament winner record.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "userId": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FULL_MAP", "CS_HEADSHOT", "CS_BODY_SHOTS"] },
+        "kills": { "type": "integer" },
+        "prizeCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "tournamentTitle", "userId", "winnerName", "mode", "kills", "prizeCoins", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application configuration including official APK version, URL, and compliance flags.",
+      "type": "object",
+      "properties": {
+        "latestApkVersion": { "type": "string" },
+        "latestVersionCode": { "type": "integer" },
+        "apkDownloadUrl": { "type": "string" },
+        "releaseNotes": { "type": "string" },
+        "upiId": { "type": "string" },
+        "upiMerchantName": { "type": "string" },
+        "paidContestsEnabled": { "type": "boolean" },
+        "complianceNotice": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["latestApkVersion", "latestVersionCode", "apkDownloadUrl", "releaseNotes", "paidContestsEnabled", "complianceNotice", "updatedBy", "updatedAt"]
+    },
+    "FairPlayReport": {
+      "title": "FairPlayReport",
+      "description": "Fair-play violation report submitted by players for admin review.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "reportedPlayerUid": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "ACTION_TAKEN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reportedPlayerUid", "tournamentId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "MatchResult": {
+      "title": "MatchResult",
+      "description": "Match result & kill count record from authorized game-data webhook or fallback submission, strictly requiring Admin approval before crediting HKR FF Coins.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "matchId": { "type": "string" },
+        "userId": { "type": "string" },
+        "playerName": { "type": "string" },
+        "inGameUid": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FULL_MAP", "CS_HEADSHOT", "CS_BODY_SHOTS"] },
+        "killCount": { "type": "integer" },
+        "winLose": { "type": "string", "enum": ["WIN", "LOSE"] },
+        "rewardCoins": { "type": "integer" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING_APPROVAL", "APPROVED", "REJECTED"] },
+        "source": { "type": "string", "enum": ["OFFICIAL_API", "PLAYER_FALLBACK", "ADMIN_ENTRY"] },
+        "evidenceNote": { "type": "string" },
+        "adminNote": { "type": "string" },
+        "verifiedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "tournamentTitle", "matchId", "userId", "playerName", "inGameUid", "mode", "killCount", "winLose", "rewardCoins", "verificationStatus", "source", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/backend/entities/UserProfile" },
+      "description": "User profile and career stats isolated to owner or admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/backend/entities/AdminRole" },
+      "description": "Authorized admin role registry."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/backend/entities/Tournament" },
+      "description": "Esports tournaments across Full Map, CS Headshot, and CS Body Shots."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/backend/entities/TournamentRegistration" },
+      "description": "Tournament registrations and admin-verified kills/win outcomes."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/backend/entities/Wallet" },
+      "description": "Player HKR FF Coin wallets with deposit, winning, and bonus balances."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/backend/entities/WalletTransaction" },
+      "description": "Payment verification, coin purchase, entry fee, and reward transaction history."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/backend/entities/WithdrawalRequest" },
+      "description": "Withdrawal requests for verified winnings."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/backend/entities/ReferralRecord" },
+      "description": "Referral tracking and anti-fraud verification records."
+    },
+    "/referral_codes/{code}": {
+      "schema": { "$ref": "#/backend/entities/ReferralCodeLookup" },
+      "description": "Non-PII referral code lookup."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/backend/entities/AppNotification" },
+      "description": "Push notification log and in-app inbox."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/backend/entities/MatchResult" },
+      "description": "Match results, kill counts, leaderboard entries, and admin reward approval state."
+    },
+    "/winners/{winnerId}": {
+      "schema": { "$ref": "#/backend/entities/TournamentWinner" },
+      "description": "Verified tournament winners leaderboard."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/backend/entities/AppSettings" },
+      "description": "Official APK version/URL and payment compliance settings."
+    },
+    "/fair_play_reports/{reportId}": {
+      "schema": { "$ref": "#/backend/entities/FairPlayReport" },
+      "description": "Player fair play reports for admin investigation."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "esports-tournament-functions",
+  "description": "Firebase Cloud Functions for eSports Tournament FCM room updates, notifications, and payment gateway webhook verification.",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

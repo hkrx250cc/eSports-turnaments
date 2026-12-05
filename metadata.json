@@ -1,0 +1,6 @@
+{
+  "name": "Free Fire Tournament",
+  "description": "Mobile esports tournament platform with Royal Golden Eagle branding, Full Map, CS Headshot, CS Body Shots modes, HKR FF Coins wallet, referrals, and Royal Admin Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
